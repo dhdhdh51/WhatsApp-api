@@ -195,6 +195,18 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        AlarmService.appVisible = true;
+    }
+
+    @Override
+    protected void onPause() {
+        AlarmService.appVisible = false;
+        super.onPause();
+    }
+
     /** Called from app.js after login / logout. */
     private class Bridge {
         @JavascriptInterface

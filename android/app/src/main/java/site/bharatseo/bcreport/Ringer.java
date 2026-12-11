@@ -84,8 +84,22 @@ final class Ringer {
     /** Cancel notification and signal an open RingActivity to close (report submitted). */
     static void stopActive(Context c) {
         cancel(c);
+        AlarmService.stop(c);
         Intent i = new Intent(ACTION_REPORT_DONE).setPackage(c.getPackageName());
         c.sendBroadcast(i);
+    }
+
+    static boolean isShowing(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) {
+            return false;
+        }
+        for (android.service.notification.StatusBarNotification n : nm.getActiveNotifications()) {
+            if (n.getId() == NID) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static void cancel(Context c) {

@@ -77,7 +77,7 @@ public class RingActivity extends Activity {
 
         TextView icon = text(alarm ? "ALARM" : "CALL", 30, true);
         TextView title = text("BC Report", 30, true);
-        TextView sub = text(alarm ? "Aaj ki report abhi baaki hai!" : "BC Supervisor – call", 18, false);
+        TextView sub = text(alarm ? "Aaj ki report abhi baaki hai!\nReport bharne tak alarm band nahi hoga." : "BC Supervisor – call", 18, false);
         status = text(alarm ? "Sandesh chal raha hai…" : "Call aa rahi hai…", 16, false);
         root.addView(icon);
         root.addView(title);
@@ -301,6 +301,7 @@ public class RingActivity extends Activity {
                 handler.post(() -> {
                     if (Boolean.FALSE.equals(ring)) {
                         AlarmScheduler.cancelRepeat(getApplicationContext());
+                        AlarmService.stop(getApplicationContext());
                         done();
                     } else {
                         watchReport();
@@ -308,6 +309,18 @@ public class RingActivity extends Activity {
                 });
             }).start();
         }, 60_000);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        AlarmService.ringScreenVisible = true;
+    }
+
+    @Override
+    protected void onPause() {
+        AlarmService.ringScreenVisible = false;
+        super.onPause();
     }
 
     @Override

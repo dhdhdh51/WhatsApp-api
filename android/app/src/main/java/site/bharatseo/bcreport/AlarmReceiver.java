@@ -23,11 +23,14 @@ public class AlarmReceiver extends BroadcastReceiver {
             try {
                 Boolean ring = Api.shouldRing(c);
                 if (ring == null || ring) { // no internet -> ring anyway (better safe)
-                    Ringer.ring(c, mode);
-                    AlarmScheduler.scheduleRepeat(c, mode); // re-rings every 10 min until the report is submitted
+                    Ringer.ring(c, mode); // pops the ring screen
+                    if ("alarm".equals(mode)) {
+                        AlarmService.start(c); // keeps ringing until the report is in
+                    }
+                    AlarmScheduler.scheduleRepeat(c, mode); // re-shows the screen every 10 min until the report is submitted
                 } else {
-
                     AlarmScheduler.cancelRepeat(c); // submitted / leave / holiday / after cutoff
+                    AlarmService.stop(c);
                 }
             } finally {
                 pr.finish();
