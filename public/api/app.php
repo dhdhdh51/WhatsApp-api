@@ -628,7 +628,8 @@ switch ($action) {
             fail('bad token');
         }
         DB::exec('UPDATE app_tokens SET fcm_token = NULL WHERE fcm_token = ? AND token_hash <> ?', [$ft, hash('sha256', $token)]);
-        DB::exec('UPDATE app_tokens SET fcm_token = ? WHERE token_hash = ?', [$ft, hash('sha256', $token)]);
+        DB::exec('UPDATE app_tokens SET fcm_token = ?, uninstalled_at = NULL WHERE token_hash = ?', [$ft, hash('sha256', $token)]);
+        DB::exec('UPDATE bcs SET app_uninstalled_at = NULL WHERE id = ?', [$bcId]);
         out(['ok' => true]);
 
     case 'mdm':
@@ -640,6 +641,10 @@ switch ($action) {
         out(['ok' => true, 'device_owner' => (bool) $owner]);
 
     case 'alarm_check':
+        if (isset($_GET['perm'])) {
+            $perm = preg_replace('/[^a-z,]/', '', (string) $_GET['perm']);
+            DB::exec('UPDATE app_tokens SET perm_missing = ? WHERE token_hash = ?', [$perm === 'ok' || $perm === '' ? null : mb_substr($perm, 0, 60), hash('sha256', $token)]);
+        }
         out(['ok' => true, 'ring' => App::shouldRing($bcId), 'config' => App::alarmConfig()]);
 
     case 'report_done':

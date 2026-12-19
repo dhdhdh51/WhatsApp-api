@@ -120,7 +120,9 @@ final class Fcm
             if ($res === 'ok') {
                 $n++;
             } elseif ($res === 'invalid') {
-                DB::exec('UPDATE app_tokens SET fcm_token = NULL WHERE id = ?', [$t['id']]);
+                DB::exec('UPDATE app_tokens SET fcm_token = NULL, uninstalled_at = NOW() WHERE id = ?', [$t['id']]);
+                // no phone of this BC has a working app any more -> app uninstalled
+                DB::exec('UPDATE bcs SET app_uninstalled_at = COALESCE(app_uninstalled_at, NOW()) WHERE id = ? AND NOT EXISTS (SELECT 1 FROM app_tokens x WHERE x.bc_id = ? AND x.fcm_token IS NOT NULL)', [$bcId, $bcId]);
             }
         }
         return $n;

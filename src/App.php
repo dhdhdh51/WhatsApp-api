@@ -155,6 +155,7 @@ final class App
         if ($bc) {
             DB::insert('INSERT INTO app_tokens (bc_id, token_hash, device, created_at, last_used_at) VALUES (?, ?, ?, NOW(), NOW())',
                 [$bc['id'], hash('sha256', $token), $safeDevice]);
+            DB::exec('UPDATE bcs SET app_uninstalled_at = NULL WHERE id = ?', [$bc['id']]);
             DB::exec('UPDATE bcs SET app_first_seen = COALESCE(app_first_seen, NOW()), app_last_seen = NOW(), app_version = COALESCE(?, app_version) WHERE id = ?',
                 [$version, $bc['id']]);
             Audit::log(null, 'app_login', 'bc', (int) $bc['id'], ['device' => mb_substr($device, 0, 60)]);

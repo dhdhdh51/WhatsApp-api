@@ -40,11 +40,15 @@ public class AlarmService extends Service {
     private static final long FILL_GRACE_MS = 5 * 60_000L;
     private static final long CHECK_MS = 60_000L;
     private static final long TICK_MS = 1_000L;
+    /** BC left the alarm screen (Home / recent apps): bring it back after this long. */
+    private static final long REOPEN_MS = 15_000L;
 
     // Set by the activities on the main thread; read by the service tick on the main thread.
     static boolean ringScreenVisible;
     static boolean appVisible;
     private static boolean running;
+    /** "alarm" or "call" – which screen to bring back. */
+    static String mode = "alarm";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private MediaPlayer player;
@@ -54,9 +58,15 @@ public class AlarmService extends Service {
     private long lastTick;
     private long lastCheck;
     private int savedVolume = -1;
+    private long leftAt;
 
     /** Returns false if Android did not allow starting the service (caller falls back to the old ring). */
     static boolean start(Context c) {
+        return start(c, "alarm");
+    }
+
+    static boolean start(Context c, String m) {
+        mode = "call".equals(m) ? "call" : "alarm";
         try {
             Intent i = new Intent(c, AlarmService.class);
             if (Build.VERSION.SDK_INT >= 26) {
@@ -129,7 +139,19 @@ public class AlarmService extends Service {
         }
         lastTick = now;
         // The ring notification plays its own sound until the ring screen opens, so stay quiet meanwhile.
-        boolean quiet = ringScreenVisible || Ringer.isShowing(this) || (appVisible && graceUsedMs < FILL_GRACE_MS);
+        boolean inGrace = appVisible && graceUsedMs < FILL_GRACE_MS;
+        boolean quiet = ringScreenVisible || Ringer.isShowing(this) || inGrace;
+        // Left the screen without filling the report: put it back in front.
+        if (ringScreenVisible || inGrace) {
+            leftAt = 0;
+        } else if (leftAt == 0) {
+            leftAt = now;
+        } else if (now - leftAt >= REOPEN_MS) {
+            leftAt = now;
+            if (!Guard.openRingScreen(this, mode)) {
+                Ringer.ring(this, mode); // no overlay permission: full-screen notification instead
+            }
+        }
         if (quiet) {
             silence();
         } else {

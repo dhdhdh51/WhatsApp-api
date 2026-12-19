@@ -49,7 +49,7 @@ final class Api {
 
     /** true = report pending -> ring, false = no ring, null = could not check. */
     static Boolean shouldRing(Context c) {
-        JSONObject j = get(c, "a=alarm_check");
+        JSONObject j = get(c, "a=alarm_check&perm=" + android.net.Uri.encode(Guard.missing(c).isEmpty() ? "ok" : Guard.missing(c)));
         if (j == null) {
             return null;
         }

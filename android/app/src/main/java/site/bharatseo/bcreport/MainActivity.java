@@ -199,6 +199,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         AlarmService.appVisible = true;
+        Guard.ask(this);
     }
 
     @Override
@@ -212,7 +213,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setSession(String token, String origin, String last) {
             Prefs.saveSession(MainActivity.this, token, last);
-            runOnUiThread(MainActivity.this::askNotificationPermission);
+            runOnUiThread(() -> {
+                askNotificationPermission();
+                Guard.ask(MainActivity.this);
+            });
             PollWorker.schedule(MainActivity.this);
             PollWorker.runNow(MainActivity.this);
             PushService.refresh(MainActivity.this);

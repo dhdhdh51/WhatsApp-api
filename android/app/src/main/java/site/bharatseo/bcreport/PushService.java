@@ -41,8 +41,15 @@ public class PushService extends FirebaseMessagingService {
             return; // already shown by the poller
         }
         String kind = d.getOrDefault("kind", "");
+        if ("ping".equals(kind)) {
+            return; // silent check from the server: "is the app still installed?"
+        }
         if (kind.startsWith("ring_")) {
-            Ringer.ring(c, "ring_call".equals(kind) ? "call" : "alarm");
+            String mode = "ring_call".equals(kind) ? "call" : "alarm";
+            Ringer.ring(c, mode);
+            if (!Prefs.reportDoneToday(c)) {
+                AlarmService.start(c, mode);
+            }
         } else {
             Notifier.show(c, id, kind, d.getOrDefault("title", "BC Report"), d.getOrDefault("body", ""));
         }

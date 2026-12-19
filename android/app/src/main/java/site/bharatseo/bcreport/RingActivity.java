@@ -89,6 +89,7 @@ public class RingActivity extends Activity {
         buttons.setPadding(0, 64, 0, 0);
         root.addView(buttons, new LinearLayout.LayoutParams(-1, -2));
         setContentView(root);
+        hideSystemBars();
         IntentFilter reportDone = new IntentFilter(Ringer.ACTION_REPORT_DONE);
         if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(reportDoneReceiver, reportDone, RECEIVER_NOT_EXPORTED);
@@ -315,6 +316,33 @@ public class RingActivity extends Activity {
     protected void onResume() {
         super.onResume();
         AlarmService.ringScreenVisible = true;
+        hideSystemBars();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            hideSystemBars();
+        }
+    }
+
+    /** Full screen: no status bar, no navigation bar (they come back only for a moment on swipe). */
+    @SuppressWarnings("deprecation")
+    private void hideSystemBars() {
+        android.view.Window w = getWindow();
+        if (Build.VERSION.SDK_INT >= 30) {
+            w.setDecorFitsSystemWindows(false);
+            android.view.WindowInsetsController ic = w.getInsetsController();
+            if (ic != null) {
+                ic.hide(android.view.WindowInsets.Type.systemBars());
+                ic.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        } else {
+            w.getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        }
     }
 
     @Override
