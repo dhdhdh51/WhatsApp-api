@@ -10,6 +10,7 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         Context c = context.getApplicationContext();
         AlarmScheduler.scheduleAll(c);
+        AlarmScheduler.resumeAfterBoot(c);
         PollWorker.schedule(c);
         Mdm.enforce(c);
     }

@@ -43,6 +43,8 @@ final class Prefs {
     static void clear(Context c) {
         p(c).edit().clear().apply();
         AlarmScheduler.scheduleAll(c); // token gone -> alarms cancelled
+        AlarmScheduler.cancelRepeat(c);
+        AlarmService.stop(c);
     }
 
     // ---- call / alarm

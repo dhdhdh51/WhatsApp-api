@@ -36,11 +36,37 @@ final class AlarmScheduler {
 
     /** Ring a call/alarm again in REPEAT_MIN minutes until the report is submitted (or cutoff). */
     static void scheduleRepeat(Context c, String mode) {
+        scheduleRepeatIn(c, mode, REPEAT_MIN * 60_000L);
+    }
+
+    /**
+     * After a reboot the pending alarm is gone. If today's alarm time has passed and the
+     * report is still due, ring again a minute later (Android 15 forbids starting the alarm
+     * service straight from the boot broadcast, but allows it from an exact alarm).
+     */
+    static void resumeAfterBoot(Context c) {
+        if (!Prefs.alarmEnabled(c) || Prefs.token(c).isEmpty() || Prefs.reportDoneToday(c)) {
+            return;
+        }
+        String hhmm = Prefs.alarmTime(c);
+        if (hhmm == null || !hhmm.matches("\\d{1,2}:\\d{2}")) {
+            return;
+        }
+        String[] t = hhmm.split(":");
+        Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("Asia/Kolkata"));
+        int nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE);
+        int alarmMin = Integer.parseInt(t[0]) * 60 + Integer.parseInt(t[1]);
+        if (nowMin >= alarmMin && nowMin < 23 * 60 + 59) {
+            scheduleRepeatIn(c, "alarm", 60_000L);
+        }
+    }
+
+    private static void scheduleRepeatIn(Context c, String mode, long delayMs) {
         AlarmManager am = c.getSystemService(AlarmManager.class);
         if (am == null || Prefs.token(c).isEmpty()) {
             return;
         }
-        long at = System.currentTimeMillis() + REPEAT_MIN * 60_000L;
+        long at = System.currentTimeMillis() + delayMs;
         int rc = repeatCode(mode);
         if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
             PendingIntent show = PendingIntent.getActivity(c, rc, new Intent(c, MainActivity.class),
