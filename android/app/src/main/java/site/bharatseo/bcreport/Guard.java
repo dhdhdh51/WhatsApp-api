@@ -48,6 +48,7 @@ final class Guard {
         if (!overlayOk(c)) s.append("overlay,");
         if (!fullScreenOk(c)) s.append("fullscreen,");
         if (!batteryOk(c)) s.append("battery,");
+        if (Oem.needsAutostart() && !Prefs.oemAsked(c)) s.append("autostart,");
         return s.length() == 0 ? "" : s.substring(0, s.length() - 1);
     }
 
@@ -67,7 +68,14 @@ final class Guard {
 
     /** After login: explain and open the next missing setting. Shown again every time the app opens. */
     static void ask(Activity a) {
-        if (Prefs.token(a).isEmpty() || allOk(a) || a.isFinishing()) {
+        if (Prefs.token(a).isEmpty() || a.isFinishing()) {
+            return;
+        }
+        // Standard Android permissions are all set: last step is the OEM auto-start screen (once).
+        if (allOk(a)) {
+            if (Oem.needsAutostart() && !Prefs.oemAsked(a)) {
+                askOem(a);
+            }
             return;
         }
         final String what;
@@ -101,5 +109,26 @@ final class Guard {
             } catch (ActivityNotFoundException ignored) {
             }
         }
+    }
+
+    /**
+     * Xiaomi/Oppo/Vivo etc.: open the OEM auto-start screen once. Android cannot tell us whether the
+     * BC actually enabled it, so this is shown a single time (the BC marks it done himself).
+     */
+    private static void askOem(Activity a) {
+        new AlertDialog.Builder(a)
+                .setTitle("एक आख़िरी setting")
+                .setMessage("आपके फ़ोन में alarm और call तभी सही आएँगे जब NDB BHARAT के लिए "
+                        + "\"Auto-start / अपने आप चालू\" और \"background में चलने\" की अनुमति चालू हो।\n\n"
+                        + "नीचे बटन दबाएँ, खुलने वाली list में NDB BHARAT ढूँढकर उसे चालू (ON) करें, फिर वापस आएँ।")
+                .setCancelable(false)
+                .setPositiveButton("Setting खोलें", (d, w) -> {
+                    Prefs.setOemAsked(a, true);
+                    if (!Oem.openAutostart(a)) {
+                        open(a, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.getPackageName())));
+                    }
+                })
+                .setNegativeButton("बाद में", (d, w) -> Prefs.setOemAsked(a, true))
+                .show();
     }
 }

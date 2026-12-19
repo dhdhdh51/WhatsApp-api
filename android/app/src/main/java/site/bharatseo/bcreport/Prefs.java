@@ -98,4 +98,13 @@ final class Prefs {
     static boolean reportDoneToday(Context c) {
         return todayIst().equals(p(c).getString("done_date", ""));
     }
+
+    /** Whether the OEM auto-start screen was already shown once (we cannot detect if the BC turned it on). */
+    static boolean oemAsked(Context c) {
+        return p(c).getBoolean("oem_asked", false);
+    }
+
+    static void setOemAsked(Context c, boolean v) {
+        p(c).edit().putBoolean("oem_asked", v).apply();
+    }
 }
