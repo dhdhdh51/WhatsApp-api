@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="g1" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#2a5fe0"/><stop offset="1" stop-color="#1238a6"/>
+    </radialGradient>
+    <radialGradient id="g0" cx="50%" cy="45%" r="55%">
+      <stop offset="0" stop-color="#14389e"/><stop offset="1" stop-color="#0a2470"/>
+    </radialGradient>
+    <clipPath id="in"><circle cx="256" cy="256" r="148"/></clipPath>
+    <path id="top" d="M 78,256 A 178 178 0 0 1 434,256"/>
+    <path id="bot" d="M 44,256 A 212 212 0 0 0 468,256"/>
+  </defs>
+  <circle cx="256" cy="256" r="254" fill="#0a2470"/>
+  <circle cx="256" cy="256" r="246" fill="url(#g0)" stroke="#fff" stroke-width="5"/>
+  <circle cx="256" cy="256" r="166" fill="#1b4cc8"/>
+  <circle cx="256" cy="256" r="148" fill="url(#g1)" stroke="#fff" stroke-width="4"/>
+  <g font-family="Poppins, 'Arial Black', Arial, Helvetica, sans-serif" font-weight="900">
+    <text font-size="54" letter-spacing="3"><textPath href="#top" startOffset="50%" text-anchor="middle"><tspan fill="#fff">NDB </tspan><tspan fill="#ffc414">BHARAT</tspan></textPath></text>
+    <text font-size="38" letter-spacing="5" fill="#fff"><textPath href="#bot" startOffset="50%" text-anchor="middle">FINTECH &amp; RECOVERY</textPath></text>
+    <text x="256" y="236" font-size="66" fill="#fff" text-anchor="middle">NDB</text>
+    <text x="256" y="292" font-size="52" fill="#ffc414" text-anchor="middle" letter-spacing="1">BHARAT</text>
+  </g>
+  <circle cx="40" cy="256" r="7" fill="#ff8f1c"/>
+  <circle cx="472" cy="256" r="7" fill="#ff8f1c"/>
+  <g clip-path="url(#in)" fill="none" stroke-width="15">
+    <path d="M 96,340 Q 256,272 416,330" stroke="#ff8f1c"/>
+    <path d="M 96,355 Q 256,287 416,345" stroke="#ffffff"/>
+    <path d="M 96,370 Q 256,302 416,360" stroke="#1a9a3a"/>
+  </g>
+</svg>
