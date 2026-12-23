@@ -21,11 +21,12 @@ namespace App;
  */
 final class ReportParser
 {
-    public const SCHEMES = ['apy', 'pmjjby', 'pmsby', 'pmjdy', 'apy_off', 'pmjjby_off', 'pmsby_off'];
+    public const SCHEMES = ['apy', 'pmjjby', 'pmsby', 'pmjdy', 'apy_off', 'pmjjby_off', 'pmsby_off', 'krm_ots', 'ckcc_renewal', 're_kyc'];
     public const ONLINE = ['apy', 'pmjjby', 'pmsby', 'pmjdy'];
     public const OFFLINE = ['apy_off', 'pmjjby_off', 'pmsby_off'];
     public const LABELS = ['apy' => 'APY', 'pmjjby' => 'PMJJBY', 'pmsby' => 'PMSBY', 'pmjdy' => 'PMJDY',
-        'apy_off' => 'APY OFFLINE', 'pmjjby_off' => 'JJBY OFFLINE', 'pmsby_off' => 'SBY OFFLINE'];
+        'apy_off' => 'APY OFFLINE', 'pmjjby_off' => 'JJBY OFFLINE', 'pmsby_off' => 'SBY OFFLINE',
+        'krm_ots' => 'KRM OTS', 'ckcc_renewal' => 'CKCC Renewal', 're_kyc' => 'RE-KYC'];
 
     /** Regex alternatives per scheme (input is already lower-cased). Longest forms first. */
     private const OFF = '\\s*[-_]?\\s*(?:off\\s*-?\\s*line|ofline|ऑफ\\s*लाइन|ऑफलाइन|ओफलाइन)';

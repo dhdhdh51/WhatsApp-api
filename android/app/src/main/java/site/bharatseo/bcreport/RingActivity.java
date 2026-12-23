@@ -7,6 +7,7 @@ import android.content.IntentFilter;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
@@ -39,6 +40,7 @@ public class RingActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Ringtone tone;
     private MediaPlayer player;
+    private MediaPlayer ringPlayer;
     private TextToSpeech tts;
     private Vibrator vibrator;
     private boolean alarm;
@@ -89,6 +91,7 @@ public class RingActivity extends Activity {
         buttons.setPadding(0, 64, 0, 0);
         root.addView(buttons, new LinearLayout.LayoutParams(-1, -2));
         setContentView(root);
+        hideSystemBars();
         IntentFilter reportDone = new IntentFilter(Ringer.ACTION_REPORT_DONE);
         if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(reportDoneReceiver, reportDone, RECEIVER_NOT_EXPORTED);
@@ -99,7 +102,12 @@ public class RingActivity extends Activity {
 
         if (alarm) {
             vibrate();
-            playMessage(true);
+            raiseAlarmVolume();
+            if (hasVoiceFile()) {
+                playMessage(true);   // a recorded voice message is set
+            } else {
+                startAlarmRing();    // guaranteed loud alarm tone (phones without Hindi TTS were silent)
+            }
             showAfterButtons();
         } else {
             startTone();
@@ -273,6 +281,54 @@ public class RingActivity extends Activity {
         done();
     }
 
+    private boolean hasVoiceFile() {
+        File a = new File(getFilesDir(), "alarm_audio");
+        File c = new File(getFilesDir(), "call_audio");
+        return (a.exists() && a.length() > 0) || (c.exists() && c.length() > 0);
+    }
+
+    /** Bring the alarm stream up so a BC who silenced it still hears the alarm. */
+    private void raiseAlarmVolume() {
+        AudioManager am = getSystemService(AudioManager.class);
+        if (am == null) {
+            return;
+        }
+        int max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+        try {
+            am.setStreamVolume(AudioManager.STREAM_ALARM, Math.max(1, Math.round(max * 0.9f)), 0);
+        } catch (SecurityException ignored) {
+            // Do Not Disturb can block this
+        }
+    }
+
+    /** Loud looping alarm tone – used when no recorded voice message is set (TTS may be missing). */
+    private void startAlarmRing() {
+        stopAlarmRing();
+        try {
+            ringPlayer = new MediaPlayer();
+            ringPlayer.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            ringPlayer.setDataSource(this, Ringer.uri(RingtoneManager.TYPE_ALARM));
+            ringPlayer.setLooping(true);
+            ringPlayer.prepare();
+            ringPlayer.start();
+        } catch (Exception e) {
+            stopAlarmRing();
+            speak(true); // last resort
+        }
+    }
+
+    private void stopAlarmRing() {
+        if (ringPlayer != null) {
+            try {
+                ringPlayer.stop();
+            } catch (Exception ignored) {
+            }
+            ringPlayer.release();
+            ringPlayer = null;
+        }
+    }
+
     private void done() {
         if (finished) {
             return;
@@ -281,6 +337,7 @@ public class RingActivity extends Activity {
         handler.removeCallbacksAndMessages(null);
         stopTone();
         stopMessage();
+        stopAlarmRing();
         finish();
     }
 
@@ -301,6 +358,7 @@ public class RingActivity extends Activity {
                 handler.post(() -> {
                     if (Boolean.FALSE.equals(ring)) {
                         AlarmScheduler.cancelRepeat(getApplicationContext());
+                        AlarmService.stop(getApplicationContext());
                         done();
                     } else {
                         watchReport();
@@ -311,11 +369,51 @@ public class RingActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        AlarmService.ringScreenVisible = true;
+        hideSystemBars();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            hideSystemBars();
+        }
+    }
+
+    /** Full screen: no status bar, no navigation bar (they come back only for a moment on swipe). */
+    @SuppressWarnings("deprecation")
+    private void hideSystemBars() {
+        android.view.Window w = getWindow();
+        if (Build.VERSION.SDK_INT >= 30) {
+            w.setDecorFitsSystemWindows(false);
+            android.view.WindowInsetsController ic = w.getInsetsController();
+            if (ic != null) {
+                ic.hide(android.view.WindowInsets.Type.systemBars());
+                ic.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        } else {
+            w.getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        AlarmService.ringScreenVisible = false;
+        super.onPause();
+    }
+
+    @Override
     protected void onDestroy() {
         finished = true;
         handler.removeCallbacksAndMessages(null);
         stopTone();
         stopMessage();
+        stopAlarmRing();
         if (reportReceiverRegistered) {
             try { unregisterReceiver(reportDoneReceiver); } catch (IllegalArgumentException ignored) { }
             reportReceiverRegistered = false;

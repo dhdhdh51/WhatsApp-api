@@ -195,12 +195,28 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        AlarmService.appVisible = true;
+        Guard.ask(this);
+    }
+
+    @Override
+    protected void onPause() {
+        AlarmService.appVisible = false;
+        super.onPause();
+    }
+
     /** Called from app.js after login / logout. */
     private class Bridge {
         @JavascriptInterface
         public void setSession(String token, String origin, String last) {
             Prefs.saveSession(MainActivity.this, token, last);
-            runOnUiThread(MainActivity.this::askNotificationPermission);
+            runOnUiThread(() -> {
+                askNotificationPermission();
+                Guard.ask(MainActivity.this);
+            });
             PollWorker.schedule(MainActivity.this);
             PollWorker.runNow(MainActivity.this);
             PushService.refresh(MainActivity.this);
