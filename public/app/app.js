@@ -30,6 +30,7 @@
     chat: '<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-4-.9L3 20l1.1-4.3a8.4 8.4 0 0 1-1-4.2A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
     more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+    home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"/><path d="M9 21v-6h6v6"/>',
     users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5 5.8"/>',
     shieldUsers: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="10" r="2.2"/><path d="M8.5 16a3.5 3.5 0 0 1 7 0"/>',
     handShield: '<path d="M12 13s5-2.4 5-6V4l-5-2-5 2v3c0 3.6 5 6 5 6z"/><path d="M2 17h3l4 3h6l6-4-1.5-1.5L15 17h-4"/>',
@@ -264,7 +265,7 @@
       '<div class="field mb"><label>Naya password (kam se kam 6 akshar)</label><input id="n" type="password"></div>' +
       '<div class="field mb"><label>Naya password dobara</label><input id="n2" type="password"></div>' +
       '<button class="btn" id="sv">Save</button>' + (forced ? '' : '<button class="btn light" id="bk">Wapas</button>') + '</div></div>';
-    if (!forced) document.getElementById('bk').onclick = function () { show('more'); };
+    if (!forced) document.getElementById('bk').onclick = function () { show('dash'); };
     document.getElementById('sv').onclick = function () {
       var n = document.getElementById('n').value;
       if (n !== document.getElementById('n2').value) { document.getElementById('pm').innerHTML = '<div class="err">Dono naye password ek jaise nahi hain.</div>'; return; }
@@ -280,14 +281,14 @@
   function tabs() {
     var t = state.tab, u = state.today && state.today.chat_unread ? '<span class="dot">' + state.today.chat_unread + '</span>' : '';
     function b(k, i, l, extra) { return '<button data-tab="' + k + '" class="' + (t === k ? 'on' : '') + '"><b>' + ic(i, 22) + '</b>' + l + (extra || '') + '</button>'; }
-    return '<div class="tabs">' + b('home', 'report', 'Report') + b('history', 'history', 'History') + b('chat', 'chat', 'Chat', u) + b('notices', 'search', 'Suchna') + b('more', 'more', 'More') + '</div>';
+    return '<div class="tabs">' + b('dash', 'home', 'Home') + b('home', 'report', 'Report') + b('history', 'history', 'History') + b('chat', 'chat', 'Chat', u) + b('notices', 'search', 'Suchna') + '</div>';
   }
   function bindTabs() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (el) { el.onclick = function () { show(el.getAttribute('data-tab')); }; });
   }
   function show(tab) {
     state.tab = tab; stopChat();
-    ({ home: renderHome, history: renderHistory, chat: renderChat, notices: renderNotices, more: renderMore })[tab]();
+    ({ dash: renderMore, home: renderHome, history: renderHistory, chat: renderChat, notices: renderNotices })[tab]();
   }
 
   // ------------------------------------------------------------------ home / report
@@ -437,7 +438,7 @@
 
   // ------------------------------------------------------------------ more
   function renderMore() {
-    $app.innerHTML = '<div class="top brand-top">' + brand() + '<span class="bt-sep"></span><div class="bt-title">' + ic('users', 26) + '<span>Profile</span></div>' + building() + '</div>' +
+    $app.innerHTML = '<div class="top brand-top">' + brand() + '<span class="bt-sep"></span><div class="bt-title">' + ic('home', 26) + '<span>Home</span></div>' + building() + '</div>' +
       '<div class="page"><div class="card muted">Load ho raha hai…</div></div>' + tabs(); bindTabs();
     api('me').then(function (d) {
       if (!d.ok) { $app.querySelector('.page').innerHTML = '<div class="err">' + esc(d.error || 'Error') + '</div>'; return; }
@@ -695,6 +696,6 @@
     if (native && native.setSession) native.setSession(token(), location.origin, '');
     startCallWatch();
     if (d.type === 'cbc') { staffHome(d.role_key); return; }
-    if (d.must_change) renderPassword(true); else show(location.hash === '#chat' ? 'chat' : location.hash === '#notices' ? 'notices' : 'home');
+    if (d.must_change) renderPassword(true); else show(location.hash === '#chat' ? 'chat' : location.hash === '#notices' ? 'notices' : location.hash === '#home' ? 'home' : 'dash');
   });
 })();
