@@ -91,9 +91,9 @@ final class Guard {
             go = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + a.getPackageName()));
         }
         new AlertDialog.Builder(a)
-                .setTitle("Alarm के लिए setting ज़रूरी है")
-                .setMessage("रिपोर्ट का alarm और call पूरी स्क्रीन पर आए और बीच में बंद न हो, इसके लिए:\n\n" + what
-                        + "\n\nनीचे बटन दबाएँ, फिर NDB BHARAT के लिए यह setting चालू करके वापस आएँ।")
+                .setTitle("Alarm / Call ke liye setting")
+                .setMessage("रिपोर्ट का alarm और call समय पर और पूरी स्क्रीन पर आए, इसके लिए NDB BHARAT को यह अनुमति चाहिए:\n\n" + what
+                        + "\n\nनीचे बटन दबाएँ, फिर यह setting चालू करके वापस आएँ।")
                 .setCancelable(false)
                 .setPositiveButton("Setting खोलें", (d, w) -> open(a, go))
                 .setNegativeButton("बाद में", null)
