@@ -46,10 +46,10 @@
     var z = size || 20;
     return '<svg class="ic" width="' + z + '" height="' + z + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
   }
-  var FIELD_ICONS = { apy: 'users', pmjjby: 'shieldUsers', pmsby: 'handShield', pmjdy: 'family', ppf: 'piggy', ssy: 'girl', sip: 'chart' };
-  var NEW_FIELDS = { rekyc: true, re_kyc: true };
-  var THIRDS = { ppf: true, ssy: true, sip: true };
-  function fieldIcon(f) { return FIELD_ICONS[f.key] || (f.offline || /kyc/.test(f.key) ? 'docClock' : 'clipboard'); }
+  var FIELD_ICONS = { apy: 'users', pmjjby: 'shieldUsers', pmsby: 'handShield', pmjdy: 'family', ppf: 'piggy', ssy: 'girl', sip: 'chart', krm_ots: 'shield', ckcc_renewal: 'history', re_kyc: 'user' };
+  var NEW_FIELDS = {};
+  var THIRDS = { ppf: true, ssy: true, sip: true, krm_ots: true, ckcc_renewal: true, re_kyc: true };
+  function fieldIcon(f) { return FIELD_ICONS[f.key] || (f.offline ? 'docClock' : 'clipboard'); }
 
   function brand(size) {
     return '<div class="brand nb' + (size ? ' ' + size : '') + '"><img class="nb-logo" src="ndb-emblem.png?v=1" alt="NDB BHARAT">' +
@@ -307,9 +307,9 @@
       var head = { pending: 'आज की रिपोर्ट बाकी है', done: 'आज की रिपोर्ट जमा है ✅', closed: 'आज का समय खत्म हो गया' }[st];
       h += '<div class="status-pill ' + st + '"><span class="sp-ic">' + ic('alarm', 34) + '</span><div class="sp-text"><b>' + head + '</b><span>' + line + '</span></div></div>';
       h += '<div class="card rep"><h2>' + ic('calendar', 26) + '<span>Report – ' + esc(d.date_text) + '</span></h2><div id="rm"></div><div class="tiles">';
-      d.fields.forEach(function (f) {
+      d.fields.forEach(function (f, idx) {
         var v = d.report ? d.report[f.key] : '';
-        h += '<label class="tile' + (f.offline || /kyc/.test(f.key) ? ' off' : '') + (THIRDS[f.key] ? ' third' : '') + '">' +
+        h += '<label class="tile' + (f.offline ? ' off' : '') + (THIRDS[f.key] ? ' third' : '') + (THIRDS[f.key] && !(idx > 0 && THIRDS[d.fields[idx - 1].key]) ? ' rowstart' : '') + '">' +
           (NEW_FIELDS[f.key] ? '<span class="new">New</span>' : '') +
           '<span class="t-head">' + ic(fieldIcon(f), 24) + '<span>' + esc(f.label) + '</span></span>' +
           '<input type="number" inputmode="numeric" min="0" step="1" data-k="' + f.key + '" value="' + esc(v) + '" placeholder="0" aria-label="' + esc(f.label) + '"' + (d.open ? '' : ' disabled') + '></label>';

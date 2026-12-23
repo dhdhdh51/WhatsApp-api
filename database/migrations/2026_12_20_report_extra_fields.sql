@@ -1,0 +1,15 @@
+-- App-only daily report fields: KRM OTS, CKCC Renewal, RE-KYC (not sent over WhatsApp).
+ALTER TABLE reports
+  ADD COLUMN IF NOT EXISTS krm_ots      INT UNSIGNED NOT NULL DEFAULT 0 AFTER pmsby_off,
+  ADD COLUMN IF NOT EXISTS ckcc_renewal INT UNSIGNED NOT NULL DEFAULT 0 AFTER krm_ots,
+  ADD COLUMN IF NOT EXISTS re_kyc       INT UNSIGNED NOT NULL DEFAULT 0 AFTER ckcc_renewal;
+
+ALTER TABLE report_versions
+  ADD COLUMN IF NOT EXISTS krm_ots      INT UNSIGNED NOT NULL DEFAULT 0 AFTER pmsby_off,
+  ADD COLUMN IF NOT EXISTS ckcc_renewal INT UNSIGNED NOT NULL DEFAULT 0 AFTER krm_ots,
+  ADD COLUMN IF NOT EXISTS re_kyc       INT UNSIGNED NOT NULL DEFAULT 0 AFTER ckcc_renewal;
+
+ALTER TABLE targets
+  ADD COLUMN IF NOT EXISTS krm_ots_target      INT UNSIGNED NOT NULL DEFAULT 0 AFTER pmsby_off_target,
+  ADD COLUMN IF NOT EXISTS ckcc_renewal_target INT UNSIGNED NOT NULL DEFAULT 0 AFTER krm_ots_target,
+  ADD COLUMN IF NOT EXISTS re_kyc_target       INT UNSIGNED NOT NULL DEFAULT 0 AFTER ckcc_renewal_target;
