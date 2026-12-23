@@ -81,19 +81,29 @@ final class Guard {
         final String what;
         final Intent go;
         if (!overlayOk(a)) {
-            what = "\"Display over other apps / दूसरे ऐप के ऊपर दिखाएँ\" चालू करें।";
+            what = "अनुमति: \"Display over other apps\" (दूसरे ऐप के ऊपर दिखाएँ)\n\n"
+                    + "1) नीचे \"Setting खोलें\" दबाएँ\n"
+                    + "2) list में \"NDB BHARAT\" ढूँढें\n"
+                    + "3) switch को ON करें\n"
+                    + "4) back दबाकर वापस इसी app में आएँ";
             go = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + a.getPackageName()));
         } else if (!fullScreenOk(a)) {
-            what = "\"Full screen notifications / पूरी स्क्रीन सूचना\" चालू करें।";
+            what = "अनुमति: \"Full screen notifications\" (पूरी स्क्रीन सूचना)\n\n"
+                    + "1) नीचे \"Setting खोलें\" दबाएँ\n"
+                    + "2) \"NDB BHARAT\" का switch ON करें\n"
+                    + "3) back दबाकर वापस आएँ";
             go = new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + a.getPackageName()));
         } else {
-            what = "Battery में \"Unrestricted / Don't optimise\" चुनें।";
+            what = "Battery: \"Unrestricted\" (बिना रोक)\n\n"
+                    + "1) नीचे \"Setting खोलें\" दबाएँ\n"
+                    + "2) Battery par tap karein\n"
+                    + "3) \"Unrestricted\" / \"Don't optimise\" चुनें\n"
+                    + "4) back दबाकर वापस आएँ";
             go = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + a.getPackageName()));
         }
         new AlertDialog.Builder(a)
                 .setTitle("Alarm / Call ke liye setting")
-                .setMessage("रिपोर्ट का alarm और call समय पर और पूरी स्क्रीन पर आए, इसके लिए NDB BHARAT को यह अनुमति चाहिए:\n\n" + what
-                        + "\n\nनीचे बटन दबाएँ, फिर यह setting चालू करके वापस आएँ।")
+                .setMessage("रिपोर्ट का alarm और call समय पर और पूरी स्क्रीन पर आए, इसके लिए NDB BHARAT को यह setting चाहिए।\n\n" + what)
                 .setCancelable(false)
                 .setPositiveButton("Setting खोलें", (d, w) -> open(a, go))
                 .setNegativeButton("बाद में", null)

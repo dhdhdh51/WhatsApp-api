@@ -279,7 +279,7 @@ public class AlarmService extends Service {
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                 .setContentTitle("⏰ Aaj ki report abhi baaki hai")
-                .setContentText("Report bharne tak alarm band nahi hoga")
+                .setContentText("Report bharne ke liye tap karein")
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setFullScreenIntent(ring, true)
                 .setContentIntent(report)
